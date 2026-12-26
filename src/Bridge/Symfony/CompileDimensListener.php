@@ -31,5 +31,6 @@ final class CompileDimensListener
         }
         $nonce = $event->getRequest()->attributes->get('csp_nonce');
         $response->setContent($this->page->inject($html, is_string($nonce) ? $nonce : null, !str_contains($html, '<style id="appdimens"')));
+        $response->headers->remove('Content-Length'); // of the page before
     }
 }

@@ -27,6 +27,7 @@ final class CompileDimens
             if (is_string($html) && $html !== '') {
                 $original = $response->getOriginalContent();
                 $response->setContent($this->page->inject($html, Vite::cspNonce(), !str_contains($html, '<style id="appdimens"')));
+                $response->headers->remove('Content-Length'); // of the page before
                 $response->original = $original; // tests read the view from here
             }
         }

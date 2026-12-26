@@ -45,6 +45,8 @@ final class LaravelTest extends TestCase
     public function testMiddlewareCompilesClasses(): void
     {
         Route::get('/page', static fn (): string => '<html><head><title>x</title></head><body><p class="p:16sdp fs@sw600:18pwssp">x</p></body></html>')->middleware(CompileDimens::class);
+        Route::get('/length', static fn () => response('<head></head><p class="p:1sdp">')->header('Content-Length', '31'))->middleware(CompileDimens::class);
+        $this->get('/length')->assertOk()->assertHeaderMissing('Content-Length');
         Route::get('/json', static fn (): array => ['html' => '</head><p class="p:16sdp">'])->middleware(CompileDimens::class);
         Vite::useCspNonce('n0nce');
 

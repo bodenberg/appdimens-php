@@ -2,7 +2,8 @@
 
 ## Laravel (10 to 13)
 
-`composer require bodenberg/appdimens` is all: Laravel finds the package by itself.
+`composer require bodenberg/appdimens` is all: Laravel finds the package by itself. Versions 10 and 11
+still work, but Laravel no longer fixes security problems in them.
 
 ```blade
 <head>
