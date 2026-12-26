@@ -1,0 +1,6 @@
+parameters:
+    level: 8
+    paths: [src, conformance]
+    # Needs Laravel, Symfony and Twig: covered by the tests that run inside each framework.
+    excludePaths: [src/Bridge]
+    treatPhpDocTypesAsCertain: false

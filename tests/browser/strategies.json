@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "strategies": [
+    { "id": "brand", "axis": "width", "curve": { "type": "logarithmic", "k": 0.4 }, "clamp": { "min": 0.9, "max": 1.8 } },
+    { "id": "jump", "rules": [{ "when": { "smallestWidth": { "min": 700 } }, "set": { "multiplier": 1.5 } }] },
+    { "id": "steps", "axis": "width", "curve": { "type": "breakpoints", "points": [{ "at": 360, "factor": 1 }, { "at": 600, "factor": 1.25 }, { "at": 840, "factor": 1.5 }] } },
+    { "id": "tall", "axis": "height", "reference": { "width": 360, "height": 800 } },
+    { "id": "perim", "axis": "perimeter", "curve": { "type": "interpolated", "t": 0.6 }, "multiplier": 1.05 },
+    { "id": "diag", "axis": "diagonal" },
+    { "id": "longest", "axis": "max", "curve": { "type": "logarithmic", "k": 0.3 } },
+    { "id": "smooth", "axis": "width", "curve": { "type": "expression", "expression": "lerp(0.9, 1.4, smoothstep(320, 1200, axis))" } },
+    { "id": "turn", "curve": { "type": "expression", "expression": "pow(ratio, 0.8) + (landscape ? 0.05 : 0)" } },
+    { "id": "wide", "curve": { "type": "power", "exponent": 0.6 }, "rules": [{ "when": { "orientation": "landscape", "smallestWidth": { "min": 500 } }, "set": { "multiplier": 0.9 } }] },
+    { "id": "preset", "extends": "tabletFriendly" },
+    { "id": "both", "curve": { "type": "expression", "expression": "width * height / 160000" } }
+  ]
+}

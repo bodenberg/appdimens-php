@@ -1,0 +1,40 @@
+{
+    "name": "bodenberg/appdimens",
+    "description": "Responsive sizes for PHP: the AppDimens calculations and matching responsive CSS, for Laravel, Symfony, WordPress and plain PHP.",
+    "type": "library",
+    "license": "Apache-2.0",
+    "keywords": ["responsive", "css", "dimensions", "scaling", "sdp", "ssp", "design-tokens", "laravel", "symfony", "twig", "blade", "wordpress"],
+    "homepage": "https://github.com/bodenberg/appdimens-php",
+    "authors": [
+        { "name": "Jean Bodenberg", "homepage": "https://github.com/bodenberg" }
+    ],
+    "support": {
+        "issues": "https://github.com/bodenberg/appdimens-php/issues",
+        "source": "https://github.com/bodenberg/appdimens-php"
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.5 || ^12.5"
+    },
+    "autoload": {
+        "psr-4": { "AppDimens\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "AppDimens\\Tests\\": "tests/" }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "bench": "@php tools/bench.php"
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["AppDimens\\Bridge\\Laravel\\AppDimensServiceProvider"]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

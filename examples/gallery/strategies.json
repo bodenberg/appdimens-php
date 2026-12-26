@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "default": "brand",
+  "strategies": [
+    {
+      "id": "brand",
+      "curve": { "type": "power", "exponent": 0.7 },
+      "clamp": { "min": 0.9, "max": 1.9 },
+      "rules": [{ "name": "large", "when": { "smallestWidth": { "min": 600 } }, "set": { "multiplier": 0.95 } }]
+    },
+    { "id": "headline", "axis": "width", "curve": { "type": "expression", "expression": "lerp(1, 1.8, smoothstep(320, 1400, axis))" }, "fontScale": { "max": 1.3 } }
+  ]
+}
