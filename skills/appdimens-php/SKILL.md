@@ -5,8 +5,8 @@ description: Use for responsive sizing in PHP projects — Laravel/Blade, Symfon
 
 # appdimens (PHP) — workflow
 
-**Library:** `bodenberg/appdimens` 3.3.0, PHP 8.1+, no dependencies. Not on Packagist yet: use a `vcs` repository with
-`dev-main` (docs/PUBLISHING.md). Same names and math as the whole AppDimens family.
+**Library:** `bodenberg/appdimens` 3.3.0, PHP 8.1+, no dependencies. Install:
+`composer require bodenberg/appdimens`. Same names and math as the whole AppDimens family.
 
 ## First decide which use it is
 

@@ -1,8 +1,8 @@
 # Publishing
 
-Nothing is published yet. Publishing is a decision of the owner of the project.
+Publishing is a decision of the owner of the project.
 
-## Before the package is published
+## The development version
 
 ```json
 {

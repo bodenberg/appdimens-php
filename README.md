@@ -29,8 +29,7 @@ A server does not know the size of the visitor's screen. So this library does tw
 composer require bodenberg/appdimens
 ```
 
-PHP 8.1 or later, no other dependency. The package is not on Packagist yet: until then, add the repository to your
-`composer.json` and require `dev-main` ([how](docs/PUBLISHING.md#before-the-package-is-published)).
+PHP 8.1 or later, no other dependency.
 
 ## A web page
 
@@ -179,7 +178,7 @@ tela do visitante, a biblioteca tem dois usos:
   número exato.
 
 Tem integração com Laravel, Symfony e WordPress, as 12 estratégias da família e as estratégias personalizadas em JSON.
-Ainda não está no Packagist: veja [como instalar antes da publicação](docs/PUBLISHING.md#before-the-package-is-published).
+Instale com `composer require bodenberg/appdimens`.
 
 ## Author
 
