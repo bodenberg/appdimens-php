@@ -25,7 +25,8 @@ final class Expression
 
     /** Limits that keep hostile text from using up memory. Real formulas are far below them. */
     private const MAX_LENGTH = 10000;
-    private const MAX_DEPTH = 200;
+    private const MAX_DEPTH = 64;
+    private const MAX_OPERATORS = 300;
 
     /** @var array<string, array{int, int}> least and most arguments */
     private const FUNCTIONS = [
@@ -42,6 +43,7 @@ final class Expression
     private array $tokens = [];
     private int $position = 0;
     private int $depth = 0;
+    private int $operators = 0;
     /** @var array<string, true> variables that were read */
     private array $reads = [];
     /** @var \Closure(array<string, float>): float */
@@ -56,7 +58,7 @@ final class Expression
             throw new AppDimensException(sprintf('the formula is longer than %d characters', self::MAX_LENGTH));
         }
         $this->tokenize();
-        $root = $this->ternary();
+        $root = $this->expression();
         if ($this->tokens[$this->position][0] !== 'end') {
             throw $this->error('unexpected "' . $this->tokens[$this->position][1] . '"');
         }
@@ -172,48 +174,66 @@ final class Expression
         }
     }
 
-    private function ternary(): Node
+    /**
+     * Reads the operators of `$lowest` and tighter, and `? :` when it is 0. One call for all of them, not one for each
+     * precedence level: a nested formula then stays below the 256 nested calls after which Xdebug stops the program.
+     */
+    private function expression(int $lowest = 0): Node
     {
-        $this->enter();
-        $test = $this->level(0);
-        if ($this->take(['?']) !== null) {
-            $yes = $this->ternary();
-            $this->need(':');
-            $no = $this->ternary();
-            [$if, $then, $else] = [$test->run, $yes->run, $no->run];
-            $test = new Node(static fn (array $v): float => $if($v) != 0.0 ? $then($v) : $else($v), $test->readsValue || $yes->readsValue || $no->readsValue);
+        $nests = $lowest === 0;
+        if ($nests) {
+            $this->enter();
         }
-        $this->depth--;
-
-        return $test;
-    }
-
-    private function level(int $level): Node
-    {
-        if (!isset(self::LEVELS[$level])) {
-            return $this->unary();
-        }
-        $left = $this->level($level + 1);
-        while (($operator = $this->take(self::LEVELS[$level])) !== null) {
-            $right = $this->level($level + 1);
+        $left = $this->unary();
+        $highest = count(self::LEVELS) - 1;
+        while (($level = $this->operatorLevel()) !== null && $level >= $lowest && $level <= $highest) {
+            $operator = $this->tokens[$this->position++][1];
+            if (++$this->operators > self::MAX_OPERATORS) {
+                throw $this->error('too many operators');
+            }
+            $right = $this->expression($level + 1);
             $left = new Node(
                 self::operation($operator, $left->run, $right->run),
                 $left->readsValue || $right->readsValue,
                 self::coefficient($operator, $left, $right),
             );
-            if ($level === self::COMPARISONS) { // a < b < c is an error
-                break;
-            }
+            $highest = $level === self::COMPARISONS ? $level - 1 : $level; // a < b < c is an error
+        }
+        if ($nests && $this->take(['?']) !== null) {
+            $yes = $this->expression();
+            $this->need(':');
+            $no = $this->expression();
+            [$if, $then, $else] = [$left->run, $yes->run, $no->run];
+            $left = new Node(static fn (array $v): float => $if($v) != 0.0 ? $then($v) : $else($v), $left->readsValue || $yes->readsValue || $no->readsValue);
+        }
+        if ($nests) {
+            $this->depth--;
         }
 
         return $left;
+    }
+
+    private function operatorLevel(): ?int
+    {
+        [$kind, $text] = $this->tokens[$this->position];
+        if ($kind === 'symbol') {
+            foreach (self::LEVELS as $level => $operators) {
+                if (in_array($text, $operators, true)) {
+                    return $level;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function unary(): Node
     {
         $operator = $this->take(['-', '+', '!']);
         if ($operator === null) {
-            $base = $this->primary();
+            // A call to a function starts here and not in primary(), to nest one call less.
+            [$kind, $text] = $this->tokens[$this->position];
+            $base = $kind === 'name' && $this->tokens[$this->position + 1][1] === '(' ? $this->call($text) : $this->primary();
             if ($this->take(['^']) === null) {
                 return $base;
             }
@@ -241,7 +261,7 @@ final class Expression
     private function primary(): Node
     {
         if ($this->take(['(']) !== null) {
-            $inner = $this->ternary();
+            $inner = $this->expression();
             $this->need(')');
 
             return $inner;
@@ -255,9 +275,6 @@ final class Expression
         }
         if ($kind !== 'name') {
             throw $this->error('unexpected "' . $text . '"');
-        }
-        if ($this->tokens[$this->position + 1][1] === '(') {
-            return $this->call($text);
         }
         if ($text === 'true' || $text === 'false') {
             $this->position++;
@@ -287,7 +304,7 @@ final class Expression
         $readsValue = false;
         if ($this->take([')']) === null) {
             do {
-                $argument = $this->ternary();
+                $argument = $this->expression();
                 $arguments[] = $argument->run;
                 $readsValue = $readsValue || $argument->readsValue;
             } while ($this->take([',']) !== null);
