@@ -49,6 +49,44 @@ final class ExpressionTest extends TestCase
         self::assertNan($value('base * ln(0 - 1)'));
     }
 
+    public function testNestingHasALimit(): void
+    {
+        $value = static fn (string $f): float => ScalingStrategy::formula($f)->resolve(new DimenMetrics(600, 960))->dp(10.0);
+        $deep = static fn (string $open, string $close, int $n): string => str_repeat($open, $n) . 'base' . str_repeat($close, $n);
+        self::assertSame(10.0, $value($deep('(', ')', 60)));
+        self::assertSame(10.0, $value($deep('abs(', ')', 60)));
+        self::assertSame(10.0, $value($deep('-', '', 60)));
+        self::assertSame(10.0, $value(str_repeat('sw < 1 ? 0 : ', 60) . 'base'));
+        self::assertSame(60.0, $value(str_repeat('1 + (', 50) . 'base' . str_repeat(')', 50)));
+        self::assertSame(2010.0, $value('base' . str_repeat(' + base', 200)));
+        foreach ([$deep('(', ')', 1000), $deep('abs(', ')', 1000), $deep('-', '', 1000), 'base' . str_repeat('+1', 1000)] as $formula) {
+            try {
+                ScalingStrategy::formula($formula);
+                self::fail('accepted');
+            } catch (AppDimensException $e) {
+                self::assertMatchesRegularExpression('/nested too deeply|too many operators/', $e->getMessage());
+            }
+        }
+    }
+
+    public function testPrecedence(): void
+    {
+        $value = static fn (string $f): float => ScalingStrategy::formula($f)->resolve(new DimenMetrics(600, 960))->dp(10.0);
+        self::assertSame(-9.0, $value('1 - 2 * 3 - 4'));
+        self::assertSame(-512.0, $value('-2 ^ 3 ^ 2'));
+        self::assertSame(1.0, $value('0 && 1 || 1 + 1 == 2 && 3 > 2'));
+        self::assertSame(3.0, $value('1 > 2 ? 9 : 2 > 1 ? 3 : 4'));
+        self::assertSame(1.0, $value('8 % 5 / 3'));
+        foreach (['1 < 2 < 3', '1 == 1 == 1', '1 < 2 == 1', '1 ? 2', '(1 + 2', '1 + ? 2 : 3'] as $formula) {
+            try {
+                ScalingStrategy::formula($formula);
+                self::fail($formula);
+            } catch (AppDimensException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testDocumentsAreAllOrNothing(): void
     {
         $registry = new StrategyRegistry();
