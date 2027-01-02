@@ -1,6 +1,6 @@
 # appdimens (PHP)
 
-> AppDimens for PHP 8.1+. Two uses: responsive CSS for pages (`AppDimens\Css\Page`, no JavaScript) and exact numbers for a known screen (`AppDimens\Dimens`: PDF, image, e-mail, kiosk). Laravel, Symfony, Twig, WordPress. Package `bodenberg/appdimens`, version 3.3.0, not on Packagist yet.
+> AppDimens for PHP 8.1+. Two uses: responsive CSS for pages (`AppDimens\Css\Page`, no JavaScript) and exact numbers for a known screen (`AppDimens\Dimens`: PDF, image, e-mail, kiosk). Laravel, Symfony, Twig, WordPress. Package `bodenberg/appdimens`, version 3.3.0, on Packagist.
 
 - [README](README.md): install, the two uses, names, custom strategies
 - [CSS](docs/CSS.md): classes `p:16sdp`, `data-dimen`, variables, limits of plain CSS
