@@ -15,7 +15,7 @@ concurrency:
 
 env:
   # Kept fixed so that a change there never breaks this repository by surprise. Raise them on purpose.
-  HUB_COMMIT: 43a87b7820289c329a9de05d85bc22d42d935af9
+  HUB_COMMIT: 03f77c8c90c13ecf60a750c9280b9bada4fd927b
   WEB_COMMIT: f8316165361dc161332db1cbc940edc43f9f0887
 
 jobs:

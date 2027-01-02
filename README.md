@@ -126,7 +126,7 @@ units, font scale and rotation.
 
 ## Precision and speed
 
-- All 15,360 cases of the [shared conformance kit](https://github.com/bodenberg/appdimens/tree/main/conformance) pass.
+- All 15,976 cases of the [shared conformance kit](https://github.com/bodenberg/appdimens/tree/main/conformance) pass.
 - The CSS is compared with appdimens-web in Chromium: 430 names in 30 windows, at most 0.1 % apart.
 - One `sdp(16)` takes about 0.1 µs, and reading a 40 KB page with 1,000 elements about 0.4 ms (PHP 8.3, no JIT). Run
   `composer bench` on your machine.
